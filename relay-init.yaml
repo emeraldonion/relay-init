@@ -1,0 +1,37 @@
+---
+package:
+  name: relay-init
+  version: "0.0.1"
+  epoch: 0
+  description: A simple init service to read Tor identity keys from EFI variables
+  copyright:
+    - license: MIT
+  dependencies:
+    runtime:
+    # Declare the packages that we conflict with (i.e. where we ship config
+    # files for packages that we want to use instead of the vendor defaults)
+    replaces:
+      - 'alpine-baselayout-data'  # /etc/inittab
+environment:
+  contents:
+    repositories:
+      - http://dl-cdn.alpinelinux.org/alpine/edge/main
+    packages:
+      - busybox
+  accounts:
+    groups:
+      - groupname: nonroot
+        gid: 10000
+    users:
+      - username: nonroot
+        uid: 10000
+pipeline:
+  - runs: |
+      cp -a vendor/. "${{targets.destdir}}"/
+
+      # Normalize permissions
+      find "${{targets.destdir}}" -type f -exec chmod 644 {} +
+      find "${{targets.destdir}}" -type d -exec chmod 755 {} +
+
+      # Normalize timestamps
+      find "${{targets.destdir}}" -exec touch -h -d "@0" {} +

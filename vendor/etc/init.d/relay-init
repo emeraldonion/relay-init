@@ -1,0 +1,39 @@
+#!/sbin/openrc-run
+# shellcheck shell=sh
+
+description="Daemon to read config from EFI vars and write it to disk"
+
+start() {
+    ebegin "Reading EFI var and writing config"
+
+    # Unpack overlay over the top of the filesystem
+    # (First 4 bytes of an efivars file are the attribute flags; skip them)
+    tail -c +5 "/sys/firmware/efi/efivars/overlay-00000000-0000-0000-0000-000000000000" | tar -xzf - -C /
+
+    # close the ebegin
+    eend $?
+}
+
+stop() {
+    echo 'noop'
+}
+
+# Run after sysfs so our efivarfs is ready. We need
+# to schedule this as part of the boot runlevel.
+#
+# Run before hostname and networking services so we can
+# set the hostname and configure networking using injected
+# vars.
+#
+# I also found that when I removed `before modules` this
+# stopped a bunch of things in the system working, but
+# I believe this is because modules had `before hwclock`
+# and `before hwdrivers` set.
+depend() {
+        after sysfs
+        before hostname
+        before hwclock
+        before hwdrivers
+        before networking
+        before tor
+}
