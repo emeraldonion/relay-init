@@ -1,7 +1,7 @@
 ---
 package:
   name: relay-init
-  version: "0.0.1"
+  version: "0.0.2"
   epoch: 0
   description: A simple init service to read Tor identity keys from EFI variables
   copyright:

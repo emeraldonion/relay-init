@@ -10,6 +10,10 @@ start() {
     # (First 4 bytes of an efivars file are the attribute flags; skip them)
     tail -c +5 "/sys/firmware/efi/efivars/overlay-00000000-0000-0000-0000-000000000000" | tar -xzf - -C /
 
+    # Enforce correct permissions on Tor config
+    chown -R tor:tor /var/lib/tor
+    find /var/lib/tor -type d -exec chmod 0700 {} + -o -type f -exec chmod 0600 {} +
+
     # close the ebegin
     eend $?
 }
