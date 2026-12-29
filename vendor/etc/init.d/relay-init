@@ -12,7 +12,14 @@ start() {
 
     # Enforce correct permissions on Tor config
     chown -R tor:tor /var/lib/tor
-    find /var/lib/tor -type d -exec chmod 0700 {} + -o -type f -exec chmod 0600 {} +
+    chmod -R u+X,og-rwx /var/lib/tor
+
+    # Allow Tor to bind ports <1024
+    #
+    # We do this rather than the alternative of editing
+    # /etc/conf.d/tor to allow Tor to start as root,
+    # as this means we're never root at any point
+    setcap 'cap_net_bind_service=+ep' /usr/bin/tor
 
     # close the ebegin
     eend $?
